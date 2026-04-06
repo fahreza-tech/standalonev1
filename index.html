@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Budget Tracker – April 2026 | Yantod</title>
+<style>
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f1117;
+  --bg2: #171b26;
+  --card: #1e2333;
+  --card2: #252d3d;
+  --border: #2a3350;
+  --text: #e8eaf0;
+  --text2: #8b93b0;
+  --accent: #4f8ef7;
+  --accent2: #6ec8a0;
+  --danger: #f06060;
+  --warning: #f0b860;
+  --success: #5ecb8b;
+  --purple: #9b7ef8;
+  --gold: #f5c842;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+html { font-size: 14px; }
+body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+a { color: var(--accent); }
+
+/* ===== HEADER ===== */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px; background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 28px; }
+.app-header h1 { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+.subtitle { font-size: 0.78rem; color: var(--text2); }
+.btn-quick {
+  background: linear-gradient(135deg, #4f8ef7, #6ec8a0);
+  color: #fff; border: none; border-radius: 8px; padding: 8px 16px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: opacity .2s;
+}
+.btn-quick:hover { opacity: 0.85; }
+
+/* ===== TAB NAV ===== */
+.tab-nav {
+  display: flex; gap: 2px; padding: 12px 24px 0;
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.tab-btn {
+  background: transparent; color: var(--text2); border: none;
+  padding: 10px 18px; font-size: 0.85rem; font-weight: 500;
+  cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; transition: all .2s; border-radius: 6px 6px 0 0;
+}
+.tab-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(79,142,247,.08); }
+
+/* ===== TAB CONTENT ===== */
+.tab-content { display: none; padding: 24px; animation: fadeIn .2s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-title {
+  font-size: 1.1rem; font-weight: 700; color: var(--text);
+  margin-bottom: 20px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* ===== CARD ===== */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 0.9rem; font-weight: 600; color: var(--text2);
+  margin-bottom: 14px; text-transform: uppercase; letter-spacing: .5px;
+}
+
+/* ===== KPI GRID ===== */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px; margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px;
+  position: relative; overflow: hidden; transition: transform .2s;
+}
+.kpi-card:hover { transform: translateY(-2px); }
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.kpi-card.blue::before { background: var(--accent); }
+.kpi-card.green::before { background: var(--success); }
+.kpi-card.red::before { background: var(--danger); }
+.kpi-card.gold::before { background: var(--gold); }
+.kpi-card.purple::before { background: var(--purple); }
+.kpi-card.teal::before { background: var(--accent2); }
+.kpi-card.orange::before { background: var(--warning); }
+.kpi-icon { font-size: 1.4rem; margin-bottom: 8px; }
+.kpi-label { font-size: 0.72rem; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; }
+.kpi-value { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: 4px; word-break: break-all; }
+.kpi-sub { font-size: 0.7rem; color: var(--text2); margin-top: 3px; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.85rem; color: var(--text2); margin-bottom: 10px; font-weight: 500;
+}
+.progress-label span:last-child { color: var(--text); font-weight: 700; }
+.progress-bar-bg {
+  background: var(--bg); border-radius: 50px;
+  height: 14px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 50px;
+  transition: width .6s ease, background .4s;
+  background: linear-gradient(90deg, var(--success), var(--accent));
+}
+.progress-bar-fill.warning { background: linear-gradient(90deg, var(--warning), #f06060); }
+.progress-bar-fill.danger { background: linear-gradient(90deg, var(--danger), #c0392b); }
+
+/* ===== TWO COL ===== */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+@media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+/* ===== TABLES ===== */
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.data-table th {
+  background: var(--card2); color: var(--text2);
+  padding: 9px 12px; text-align: left; font-weight: 600;
+  border-bottom: 2px solid var(--border); white-space: nowrap;
+}
+.data-table td {
+  padding: 8px 12px; border-bottom: 1px solid var(--border);
+  color: var(--text); transition: background .15s;
+}
+.data-table tr:hover td { background: rgba(255,255,255,.03); }
+.data-table tr.over-limit td { background: rgba(240,96,96,.1); }
+.data-table tr.total-row td { background: var(--card2); font-weight: 700; color: var(--gold); }
+.table-scroll { overflow-x: auto; border-radius: var(--radius); }
+.full-table { min-width: 700px; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.status-ok { color: var(--success); font-weight: 700; }
+td.status-over { color: var(--danger); font-weight: 700; }
+td.editable { cursor: pointer; }
+td.editable:hover { background: rgba(79,142,247,.15) !important; }
+input.cell-input {
+  background: transparent; border: none; outline: 1px solid var(--accent);
+  color: var(--text); width: 90px; padding: 2px 4px; border-radius: 4px;
+  font-size: 0.82rem; text-align: right;
+}
+
+/* ===== TOTAL BAR ===== */
+.total-bar {
+  display: flex; gap: 24px; flex-wrap: wrap;
+  padding: 14px 20px; margin-top: 12px;
+}
+.total-bar .total-item { display: flex; flex-direction: column; gap: 2px; }
+.total-bar .total-item .ti-label { font-size: 0.72rem; color: var(--text2); }
+.total-bar .total-item .ti-val { font-size: 1rem; font-weight: 700; }
+
+/* ===== ALERT BOX ===== */
+.alert-card { margin-top: 0; }
+.alert-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px; border-radius: 8px; margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+.alert-item.success { background: rgba(94,203,139,.1); border-left: 3px solid var(--success); }
+.alert-item.warning { background: rgba(240,184,96,.1); border-left: 3px solid var(--warning); }
+.alert-item.danger { background: rgba(240,96,96,.1); border-left: 3px solid var(--danger); }
+.alert-item.info { background: rgba(79,142,247,.1); border-left: 3px solid var(--accent); }
+
+/* ===== CHART CARD ===== */
+.chart-card { margin-bottom: 20px; }
+
+/* ===== KALENDER ===== */
+.kalender-header { display: flex; gap: 12px; margin-bottom: 16px; }
+.kalender-header select {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 8px 14px; font-size: 0.85rem;
+}
+.kalender-legend {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 0.78rem; color: var(--text2); margin-bottom: 16px;
+}
+.leg-weekday { color: #4f8ef7; }
+.leg-weekend { color: #9b7ef8; }
+.kalender-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 6px; max-width: 900px;
+}
+.kal-header-cell {
+  background: var(--card2); border-radius: 6px;
+  padding: 8px; text-align: center;
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--text2); text-transform: uppercase;
+}
+.kal-cell {
+  border-radius: 8px; padding: 10px 8px;
+  text-align: center; min-height: 80px;
+  display: flex; flex-direction: column; gap: 4px;
+  font-size: 0.78rem; transition: transform .15s;
+}
+.kal-cell:hover { transform: scale(1.03); }
+.kal-cell.empty { background: transparent; }
+.kal-cell.weekday { background: rgba(79,142,247,.08); border: 1px solid rgba(79,142,247,.2); }
+.kal-cell.weekend { background: rgba(155,126,248,.08); border: 1px solid rgba(155,126,248,.2); }
+.kal-cell.over { background: rgba(240,96,96,.15); border: 1px solid rgba(240,96,96,.35); }
+.kal-date { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+.kal-amount { font-size: 0.72rem; color: var(--text2); }
+.kal-status { font-size: 1rem; }
+.kal-cell.today { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 0.78rem; color: var(--text2); margin-bottom: 5px; font-weight: 600; }
+.form-group input, .form-group select {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 9px 12px;
+  font-size: 0.88rem; outline: none; transition: border .2s;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-box {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px 14px;
+  font-size: 0.85rem; color: var(--text2);
+  margin-bottom: 16px; line-height: 2;
+}
+.info-box strong { color: var(--text); }
+.btn-save {
+  background: linear-gradient(135deg, var(--accent), #5fa7e8);
+  color: #fff; border: none; border-radius: 8px;
+  padding: 10px 20px; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; width: 100%; transition: opacity .2s;
+}
+.btn-save:hover { opacity: .85; }
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #c0392b);
+  color: #fff; border: none; border-radius: 8px;
+  padding: 10px 20px; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; width: 100%; transition: opacity .2s; margin-top: 12px;
+}
+.btn-danger:hover { opacity: .85; }
+.checklist { margin-bottom: 12px; }
+.checklist p { font-size: 0.82rem; color: var(--text2); margin-bottom: 10px; }
+.checklist label { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; color: var(--text2); margin-bottom: 6px; cursor: pointer; }
+.checklist input[type=checkbox] { accent-color: var(--accent); width: 14px; height: 14px; }
+.tips-card { background: var(--card2); }
+.tips-list { list-style: none; padding: 0; }
+.tips-list li { padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; color: var(--text2); }
+.tips-list li::before { content: "✓ "; color: var(--success); }
+.tips-list li:last-child { border-bottom: none; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 999;
+  align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px; width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  animation: slideUp .25s ease;
+}
+@keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h2 { font-size: 1.05rem; font-weight: 700; }
+.modal-close {
+  background: var(--card2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 6px; padding: 4px 10px;
+  cursor: pointer; font-size: 0.9rem;
+}
+.modal-close:hover { background: var(--danger); border-color: var(--danger); }
+.quick-preview {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 16px;
+}
+.preview-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.85rem; }
+.preview-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+.full-btn { margin-top: 4px; }
+
+/* ===== STATUS BADGES ===== */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+.badge.ok { background: rgba(94,203,139,.2); color: var(--success); }
+.badge.warning { background: rgba(240,184,96,.2); color: var(--warning); }
+.badge.over { background: rgba(240,96,96,.2); color: var(--danger); }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text2); }
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <span class="logo">💰</span>
+    <div>
+      <h1>Budget Tracker</h1>
+      <p class="subtitle" id="headerSubtitle">Yantod · Denpasar, Bali · April 2026</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn-quick" id="btnQuickInput" onclick="openQuickInput()">⚡ Input Cepat</button>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('harian')">📋 Harian</button>
+  <button class="tab-btn" onclick="switchTab('tren')">📈 Tren</button>
+  <button class="tab-btn" onclick="switchTab('kalender')">📅 Kalender</button>
+  <button class="tab-btn" onclick="switchTab('charts')">🥧 Charts</button>
+  <button class="tab-btn" onclick="switchTab('pengaturan')">⚙️ Pengaturan</button>
+</nav>
+
+<!-- ========== TAB: DASHBOARD ========== -->
+<div id="tab-dashboard" class="tab-content active">
+  <div class="section-title">📊 Dashboard Keuangan – <span id="dashBulan">April 2026</span></div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>📊 Progress Budget</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">📅 Ringkasan Mingguan</div>
+      <table class="data-table" id="weeklyTable"></table>
+    </div>
+    <div class="card">
+      <div class="card-title">🍽️ Breakdown Kategori</div>
+      <table class="data-table" id="kategoriTable"></table>
+    </div>
+  </div>
+
+  <div class="card alert-card" id="alertBox"></div>
+</div>
+
+<!-- ========== TAB: HARIAN ========== -->
+<div id="tab-harian" class="tab-content">
+  <div class="section-title">📋 Buku Harian Pengeluaran – <span id="harianBulan">April 2026</span></div>
+  <div class="table-scroll">
+    <table class="data-table full-table" id="harianTable"></table>
+  </div>
+  <div class="card total-bar" id="harianTotal"></div>
+</div>
+
+<!-- ========== TAB: TREN HARIAN ========== -->
+<div id="tab-tren" class="tab-content">
+  <div class="section-title">📈 Tren Pengeluaran Per Hari</div>
+  <div class="card chart-card">
+    <canvas id="trenChart" height="100"></canvas>
+  </div>
+  <div class="table-scroll">
+    <table class="data-table full-table" id="trenTable"></table>
+  </div>
+</div>
+
+<!-- ========== TAB: KALENDER ========== -->
+<div id="tab-kalender" class="tab-content">
+  <div class="section-title">📅 Cashflow Kalender</div>
+  <div class="kalender-header">
+    <select id="kalenderBulan" onchange="renderKalender()">
+      <option value="4" selected>April</option>
+      <option value="5">Mei</option>
+      <option value="6">Juni</option>
+      <option value="7">Juli</option>
+      <option value="8">Agustus</option>
+      <option value="9">September</option>
+      <option value="10">Oktober</option>
+      <option value="11">November</option>
+      <option value="12">Desember</option>
+    </select>
+    <select id="kalenderTahun" onchange="renderKalender()">
+      <option value="2026" selected>2026</option>
+      <option value="2027">2027</option>
+    </select>
+  </div>
+  <div class="kalender-legend">
+    <span class="leg-weekday">■ Weekday</span>
+    <span class="leg-weekend">■ Weekend</span>
+    <span>🔴 Over Limit</span>
+    <span>✅ Normal</span>
+    <span>⬜ No Data</span>
+  </div>
+  <div id="kalenderGrid"></div>
+</div>
+
+<!-- ========== TAB: CHARTS ========== -->
+<div id="tab-charts" class="tab-content">
+  <div class="section-title">📈 Analisa Visual Pengeluaran</div>
+  <div class="two-col">
+    <div class="card chart-card">
+      <div class="card-title">🥧 Breakdown per Kategori</div>
+      <canvas id="pieChart" height="220"></canvas>
+    </div>
+    <div class="card chart-card">
+      <div class="card-title">📊 Pengeluaran vs Target per Minggu</div>
+      <canvas id="barChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB: PENGATURAN ========== -->
+<div id="tab-pengaturan" class="tab-content">
+  <div class="section-title">⚙️ Pengaturan & Template Bulan</div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">💵 Atur Budget</div>
+      <div class="form-group">
+        <label>Budget Bulanan (Rp)</label>
+        <input type="number" id="setBudget" placeholder="3000000"/>
+      </div>
+      <div class="form-group">
+        <label>Target Tabungan (Rp)</label>
+        <input type="number" id="setTabungan" placeholder="2000000"/>
+      </div>
+      <div class="form-group">
+        <label>Bulan Aktif</label>
+        <select id="setBulan">
+          <option value="4" selected>April</option>
+          <option value="5">Mei</option>
+          <option value="6">Juni</option>
+          <option value="7">Juli</option>
+          <option value="8">Agustus</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Desember</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tahun</label>
+        <input type="number" id="setTahun" value="2026"/>
+      </div>
+      <div class="info-box">
+        <span>🎯 Limit Harian: <strong id="previewLimit">Rp 33.333</strong></span><br/>
+        <span>📅 Target Mingguan: <strong id="previewTarget">Rp 250.000</strong></span>
+      </div>
+      <button class="btn-save" onclick="saveSettings()">💾 Simpan Pengaturan</button>
+    </div>
+    <div class="card">
+      <div class="card-title">🔄 Reset Bulan Baru</div>
+      <div class="checklist">
+        <p>Ikuti langkah berikut sebelum reset:</p>
+        <label><input type="checkbox"/> Backup data bulan ini</label>
+        <label><input type="checkbox"/> Sudah update budget di form kiri</label>
+        <label><input type="checkbox"/> Sudah update bulan & tahun</label>
+      </div>
+      <button class="btn-danger" onclick="resetBulan()">🗑️ Reset &amp; Mulai Bulan Baru</button>
+      <div class="card tips-card" style="margin-top:16px;">
+        <div class="card-title">💡 Tips</div>
+        <ul class="tips-list">
+          <li>Rutin input setiap hari – jangan ditumpuk</li>
+          <li>Cek Dashboard tiap pagi atau malam</li>
+          <li>Alert merah/oranye = kurangi pengeluaran</li>
+          <li>Backup file tiap bulan sebelum reset</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: INPUT CEPAT ========== -->
+<div id="quickModal" class="modal-overlay" onclick="closeQuickInput(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>⚡ Input Cepat</h2>
+      <button class="modal-close" onclick="closeQuickInput()">✕</button>
+    </div>
+    <div class="form-group">
+      <label>📅 Tanggal</label>
+      <input type="date" id="qTanggal"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>🌅 Pagi (Rp)</label>
+        <input type="number" id="qPagi" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+      <div class="form-group">
+        <label>☀️ Siang (Rp)</label>
+        <input type="number" id="qSiang" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>🌙 Malam (Rp)</label>
+        <input type="number" id="qMalam" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+      <div class="form-group">
+        <label>🧋 Minum/Camilan (Rp)</label>
+        <input type="number" id="qMinum" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>⛽ Bensin (Rp)</label>
+        <input type="number" id="qBensin" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+      <div class="form-group">
+        <label>📦 Lain-lain (Rp)</label>
+        <input type="number" id="qLain" placeholder="0" oninput="updateQuickPreview()"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>📝 Catatan</label>
+      <input type="text" id="qCatatan" placeholder="Opsional..."/>
+    </div>
+    <div class="quick-preview" id="quickPreview">
+      <div class="preview-row">
+        <span>💰 Total Hari Ini</span>
+        <span id="qTotalPreview">Rp 0</span>
+      </div>
+      <div class="preview-row">
+        <span>🎯 Limit Harian</span>
+        <span id="qLimitPreview">Rp 33.333</span>
+      </div>
+      <div class="preview-row">
+        <span>📊 Status</span>
+        <span id="qStatusPreview">✅ Dalam batas</span>
+      </div>
+    </div>
+    <button class="btn-save full-btn" onclick="submitQuickInput()">📤 Kirim ke Harian</button>
+  </div>
+</div>
+
+<script>
+
+/* ================================================================
+   BUDGET TRACKER - script.js
+   Yantod | Personal Finance Dashboard | April 2026
+   ================================================================ */
+
+// ─── GLOBAL STATE ───────────────────────────────────────────────
+let appData = {
+  settings: {
+    budgetBulanan: 3000000,
+    targetTabungan: 2000000,
+    bulan: 4,
+    tahun: 2026
+  },
+  harian: []
+};
+
+let trenChartInst = null;
+let pieChartInst  = null;
+let barChartInst  = null;
+
+const NAMA_BULAN = ['','Januari','Februari','Maret','April','Mei','Juni',
+  'Juli','Agustus','September','Oktober','November','Desember'];
+
+// ─── INIT DATA DEFAULT (April 2026, 30 hari) ────────────────────
+function buildDefaultHarian(bulan, tahun) {
+  const daysInMonth = new Date(tahun, bulan, 0).getDate();
+  const rows = [];
+  const defaults = {
+    1:  { pagi:0,     siang:18000, malam:0,     minum:13000, bensin:20000, lain:0, catatan:'Isi Bensin' },
+    2:  { pagi:18000, siang:0,     malam:0,     minum:12000, bensin:0,    lain:0, catatan:'' },
+    3:  { pagi:12000, siang:0,     malam:15000, minum:5000,  bensin:0,    lain:0, catatan:'' }
+  };
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dd = String(d).padStart(2,'0');
+    const mm = String(bulan).padStart(2,'0');
+    const tanggal = `${tahun}-${mm}-${dd}`;
+    const def = defaults[d] || { pagi:0, siang:0, malam:0, minum:0, bensin:0, lain:0, catatan:'' };
+    rows.push({ tanggal, ...def });
+  }
+  return rows;
+}
+
+// ─── LOCAL STORAGE ───────────────────────────────────────────────
+function saveData() {
+  localStorage.setItem('budgetTrackerData', JSON.stringify(appData));
+}
+function loadData() {
+  const raw = localStorage.getItem('budgetTrackerData');
+  if (raw) {
+    try {
+      appData = JSON.parse(raw);
+      // ensure harian array has correct length
+      const expected = new Date(appData.settings.tahun, appData.settings.bulan, 0).getDate();
+      if (!appData.harian || appData.harian.length !== expected) {
+        appData.harian = buildDefaultHarian(appData.settings.bulan, appData.settings.tahun);
+      }
+    } catch(e) { initDefaultData(); }
+  } else {
+    initDefaultData();
+  }
+}
+function initDefaultData() {
+  appData.settings = { budgetBulanan:3000000, targetTabungan:2000000, bulan:4, tahun:2026 };
+  appData.harian = buildDefaultHarian(4, 2026);
+  saveData();
+}
+
+// ─── KPI CALCULATIONS ────────────────────────────────────────────
+function calcKPI() {
+  const s = appData.settings;
+  const limitHarian = Math.floor(s.budgetBulanan / 30);
+  let totalKeluar=0, totalBensin=0, totalPagi=0, totalSiang=0;
+  let totalMalam=0, totalMinum=0, totalLain=0;
+  const weeks = [0,0,0,0,0]; // Minggu 1-5
+  let activeDays = 0;
+
+  appData.harian.forEach(r => {
+    const day = parseInt(r.tanggal.split('-')[2]);
+    const total = (r.pagi||0)+(r.siang||0)+(r.malam||0)+(r.minum||0)+(r.bensin||0)+(r.lain||0);
+    totalKeluar += total;
+    totalBensin += (r.bensin||0);
+    totalPagi   += (r.pagi||0);
+    totalSiang  += (r.siang||0);
+    totalMalam  += (r.malam||0);
+    totalMinum  += (r.minum||0);
+    totalLain   += (r.lain||0);
+    if (total > 0) activeDays++;
+    // weekly grouping
+    if      (day <= 7)  weeks[0] += total;
+    else if (day <= 14) weeks[1] += total;
+    else if (day <= 21) weeks[2] += total;
+    else if (day <= 28) weeks[3] += total;
+    else                weeks[4] += total;
+  });
+
+  const sisaBulanan = s.budgetBulanan - totalKeluar;
+  const avgHari = activeDays > 0 ? Math.round(totalKeluar / activeDays) : 0;
+  const pctTerpakai = s.budgetBulanan > 0 ? (totalKeluar / s.budgetBulanan * 100) : 0;
+  const targetMingguan = Math.floor(s.budgetBulanan / 5);
+
+  return {
+    budgetBulanan: s.budgetBulanan,
+    targetTabungan: s.targetTabungan,
+    limitHarian, totalKeluar, sisaBulanan,
+    totalBensin, avgHari, pctTerpakai,
+    totalPagi, totalSiang, totalMalam, totalMinum, totalLain,
+    targetMingguan, weeks
+  };
+}
+
+// ─── FORMAT HELPERS ──────────────────────────────────────────────
+function rp(n) {
+  if (n === null || n === undefined || n === '') return 'Rp 0';
+  const abs = Math.abs(Math.round(n));
+  const s = abs.toLocaleString('id-ID');
+  return n < 0 ? `- Rp ${s}` : `Rp ${s}`;
+}
+function pct(n) { return n.toFixed(1) + '%'; }
+function getDayName(dateStr) {
+  const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  return days[new Date(dateStr).getDay()];
+}
+function isWeekend(dateStr) {
+  const d = new Date(dateStr).getDay();
+  return d === 0 || d === 6;
+}
+function isToday(dateStr) {
+  return new Date().toISOString().slice(0,10) === dateStr;
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    const tabs = ['dashboard','harian','tren','kalender','charts','pengaturan'];
+    b.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+
+  // lazy render per tab
+  if (name === 'dashboard')   renderDashboard();
+  if (name === 'harian')      renderHarian();
+  if (name === 'tren')        renderTren();
+  if (name === 'kalender')    renderKalender();
+  if (name === 'charts')      renderCharts();
+  if (name === 'pengaturan')  renderPengaturan();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────
+function renderDashboard() {
+  const kpi = calcKPI();
+  const s   = appData.settings;
+  const bulanLabel = NAMA_BULAN[s.bulan] + ' ' + s.tahun;
+
+  document.getElementById('dashBulan').textContent = bulanLabel;
+  document.getElementById('headerSubtitle').textContent =
+    `Yantod · Denpasar, Bali · ${bulanLabel}`;
+
+  // KPI cards
+  const kpiDefs = [
+    { icon:'💵', label:'Budget Bulanan',  value: rp(kpi.budgetBulanan),   sub:`Limit/hari: ${rp(kpi.limitHarian)}`,     cls:'blue' },
+    { icon:'📤', label:'Total Keluar',    value: rp(kpi.totalKeluar),     sub:`dari ${rp(kpi.budgetBulanan)} budget`,   cls: kpi.pctTerpakai > 80 ? 'red' : 'green' },
+    { icon:'💚', label:'Sisa Bulanan',    value: rp(kpi.sisaBulanan),     sub: kpi.sisaBulanan < 0 ? '⚠️ Melebihi budget!' : '✅ Aman', cls: kpi.sisaBulanan < 0 ? 'red' : 'green' },
+    { icon:'🎯', label:'Target Tabungan', value: rp(kpi.targetTabungan),  sub:'Target per bulan',                       cls:'gold' },
+    { icon:'⛽', label:'Total Bensin',    value: rp(kpi.totalBensin),     sub:'Pengeluaran BBM',                        cls:'orange' },
+    { icon:'📊', label:'Rata-rata/Hari',  value: rp(kpi.avgHari),         sub:'Berdasarkan hari aktif',                cls:'teal' },
+    { icon:'📈', label:'% Budget Terpakai',value: pct(kpi.pctTerpakai),  sub: pct(kpi.pctTerpakai) + ' dari total',   cls: kpi.pctTerpakai > 80 ? 'red' : kpi.pctTerpakai > 60 ? 'orange' : 'purple' }
+  ];
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = kpiDefs.map(k =>
+    `<div class="kpi-card ${k.cls}">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // Progress bar
+  const pFill = document.getElementById('progressFill');
+  const pPct  = document.getElementById('progressPct');
+  const w = Math.min(kpi.pctTerpakai, 100);
+  pFill.style.width = w + '%';
+  pFill.className = 'progress-bar-fill' + (kpi.pctTerpakai > 90 ? ' danger' : kpi.pctTerpakai > 70 ? ' warning' : '');
+  pPct.textContent = pct(kpi.pctTerpakai);
+
+  // Weekly table
+  const wNames = ['Minggu 1 (1-7)','Minggu 2 (8-14)','Minggu 3 (15-21)','Minggu 4 (22-28)','Minggu 5 (29-31)'];
+  let wHtml = `<thead><tr>
+    <th>Periode</th><th>Pengeluaran</th><th>Target</th><th>Sisa</th><th>Status</th>
+  </tr></thead><tbody>`;
+  kpi.weeks.forEach((w, i) => {
+    const sisa = kpi.targetMingguan - w;
+    const over = w > kpi.targetMingguan;
+    wHtml += `<tr class="${over ? 'over-limit':''}">
+      <td>${wNames[i]}</td>
+      <td class="num">${rp(w)}</td>
+      <td class="num">${rp(kpi.targetMingguan)}</td>
+      <td class="num ${over?'status-over':'status-ok'}">${rp(sisa)}</td>
+      <td class="${over?'status-over':'status-ok'}">${over ? '🔴 OVER' : '✅ OK'}</td>
+    </tr>`;
+  });
+  wHtml += `<tr class="total-row"><td>TOTAL</td>
+    <td class="num">${rp(kpi.totalKeluar)}</td>
+    <td class="num">${rp(kpi.targetMingguan * 5)}</td>
+    <td class="num">${rp(kpi.targetMingguan * 5 - kpi.totalKeluar)}</td><td></td>
+  </tr></tbody>`;
+  document.getElementById('weeklyTable').innerHTML = wHtml;
+
+  // Kategori breakdown
+  const kats = [
+    { label:'🌅 Makan Pagi',  val: kpi.totalPagi  },
+    { label:'☀️ Makan Siang', val: kpi.totalSiang },
+    { label:'🌙 Makan Malam', val: kpi.totalMalam },
+    { label:'🧋 Minum/Camilan',val: kpi.totalMinum },
+    { label:'⛽ Bensin',       val: kpi.totalBensin },
+    { label:'📦 Lain-lain',    val: kpi.totalLain  }
+  ];
+  let kHtml = `<thead><tr><th>Kategori</th><th>Total</th><th>% Budget</th><th>% Total</th><th>Status</th></tr></thead><tbody>`;
+  kats.forEach(k => {
+    const pBudget = kpi.budgetBulanan > 0 ? k.val / kpi.budgetBulanan * 100 : 0;
+    const pTotal  = kpi.totalKeluar > 0 ? k.val / kpi.totalKeluar * 100 : 0;
+    kHtml += `<tr>
+      <td>${k.label}</td>
+      <td class="num">${rp(k.val)}</td>
+      <td class="num">${pct(pBudget)}</td>
+      <td class="num">${pct(pTotal)}</td>
+      <td class="status-ok">✅ Normal</td>
+    </tr>`;
+  });
+  kHtml += `<tr class="total-row"><td>💰 TOTAL</td><td class="num">${rp(kpi.totalKeluar)}</td><td></td><td></td><td></td></tr></tbody>`;
+  document.getElementById('kategoriTable').innerHTML = kHtml;
+
+  // Alert
+  const alerts = [];
+  if (kpi.pctTerpakai > 90)
+    alerts.push({ type:'danger', msg:`🔴 Budget kritis! Terpakai ${pct(kpi.pctTerpakai)} – Sisa ${rp(kpi.sisaBulanan)}` });
+  else if (kpi.pctTerpakai > 70)
+    alerts.push({ type:'warning', msg:`⚠️ Budget ${pct(kpi.pctTerpakai)} terpakai – Monitor pengeluaran!` });
+  else
+    alerts.push({ type:'success', msg:`✅ Budget aman. Sisa: ${rp(kpi.sisaBulanan)}` });
+
+  const overWeeks = kpi.weeks.filter(w => w > kpi.targetMingguan).length;
+  if (overWeeks > 0)
+    alerts.push({ type:'warning', msg:`⚠️ ${overWeeks} minggu melebihi target mingguan` });
+  else
+    alerts.push({ type:'success', msg:`✅ Semua minggu masih dalam budget` });
+
+  const bigKat = kats.reduce((a,b) => b.val > a.val ? b : a, kats[0]);
+  if (bigKat.val > 0)
+    alerts.push({ type:'info', msg:`📊 Kategori terbesar: ${bigKat.label} (${rp(bigKat.val)})` });
+
+  document.getElementById('alertBox').innerHTML =
+    `<div class="card-title">🔔 Status Alert</div>` +
+    alerts.map(a => `<div class="alert-item ${a.type}">${a.msg}</div>`).join('');
+}
+
+// ─── HARIAN TABLE ────────────────────────────────────────────────
+function renderHarian() {
+  const s = appData.settings;
+  const limitHarian = Math.floor(s.budgetBulanan / 30);
+  const bulanLabel  = NAMA_BULAN[s.bulan] + ' ' + s.tahun;
+  document.getElementById('harianBulan').textContent = bulanLabel;
+
+  let html = `<thead><tr>
+    <th>Tgl</th><th>Hari</th>
+    <th>🌅 Pagi</th><th>☀️ Siang</th><th>🌙 Malam</th>
+    <th>🧋 Minum</th><th>⛽ Bensin</th><th>📦 Lain</th>
+    <th>Total</th><th>Limit</th><th>Sisa</th><th>📝 Catatan</th>
+  </tr></thead><tbody>`;
+
+  let totPagi=0,totSiang=0,totMalam=0,totMinum=0,totBensin=0,totLain=0,totTotal=0;
+
+  appData.harian.forEach((r, idx) => {
+    const total = (r.pagi||0)+(r.siang||0)+(r.malam||0)+(r.minum||0)+(r.bensin||0)+(r.lain||0);
+    const sisa  = limitHarian - total;
+    const over  = total > limitHarian;
+    const day   = r.tanggal.split('-')[2];
+    const today = isToday(r.tanggal);
+    totPagi+=r.pagi||0; totSiang+=r.siang||0; totMalam+=r.malam||0;
+    totMinum+=r.minum||0; totBensin+=r.bensin||0; totLain+=r.lain||0; totTotal+=total;
+
+    const cols = ['pagi','siang','malam','minum','bensin','lain'];
+    const cellsHtml = cols.map(col =>
+      `<td class="num editable" onclick="startEdit(${idx},'${col}',this)">${rp(r[col]||0)}</td>`
+    ).join('');
+
+    html += `<tr class="${over?'over-limit':''} ${today?'today-row':''}">
+      <td><strong>${day}</strong></td>
+      <td>${getDayName(r.tanggal)}</td>
+      ${cellsHtml}
+      <td class="num"><strong style="color:${over?'var(--danger)':'var(--text)'}">${rp(total)}</strong></td>
+      <td class="num" style="color:var(--text2)">${rp(limitHarian)}</td>
+      <td class="num ${over?'status-over':'status-ok'}">${rp(sisa)}</td>
+      <td class="editable" onclick="startEditText(${idx},'catatan',this)">${r.catatan||''}</td>
+    </tr>`;
+  });
+
+  html += `</tbody><tfoot><tr class="total-row">
+    <td colspan="2">📊 TOTAL BULAN</td>
+    <td class="num">${rp(totPagi)}</td><td class="num">${rp(totSiang)}</td>
+    <td class="num">${rp(totMalam)}</td><td class="num">${rp(totMinum)}</td>
+    <td class="num">${rp(totBensin)}</td><td class="num">${rp(totLain)}</td>
+    <td class="num">${rp(totTotal)}</td><td></td>
+    <td class="num">${rp(s.budgetBulanan - totTotal)}</td><td></td>
+  </tr></tfoot>`;
+
+  document.getElementById('harianTable').innerHTML = html;
+
+  document.getElementById('harianTotal').innerHTML = `
+    <div class="total-item"><span class="ti-label">💰 Total Bulan</span><span class="ti-val" style="color:var(--gold)">${rp(totTotal)}</span></div>
+    <div class="total-item"><span class="ti-label">💚 Sisa Budget</span><span class="ti-val" style="color:var(--success)">${rp(s.budgetBulanan - totTotal)}</span></div>
+    <div class="total-item"><span class="ti-label">⛽ Total Bensin</span><span class="ti-val" style="color:var(--warning)">${rp(totBensin)}</span></div>
+    <div class="total-item"><span class="ti-label">📊 Rata-rata/Hari</span><span class="ti-val">${rp(Math.round(totTotal/appData.harian.length))}</span></div>`;
+}
+
+// ─── INLINE EDITING ──────────────────────────────────────────────
+function startEdit(idx, field, cell) {
+  const cur = appData.harian[idx][field] || 0;
+  cell.innerHTML = `<input class="cell-input" type="number" value="${cur}" onblur="saveEdit(${idx},'${field}',this)" onkeydown="editKeyDown(event,${idx},'${field}',this)" autofocus/>`;
+  cell.querySelector('input').focus();
+}
+function startEditText(idx, field, cell) {
+  const cur = appData.harian[idx][field] || '';
+  cell.innerHTML = `<input class="cell-input" type="text" value="${cur}" style="width:130px" onblur="saveEdit(${idx},'${field}',this)" onkeydown="editKeyDown(event,${idx},'${field}',this)" autofocus/>`;
+  cell.querySelector('input').focus();
+}
+function editKeyDown(e, idx, field, el) {
+  if (e.key === 'Enter') el.blur();
+  if (e.key === 'Escape') { renderHarian(); }
+}
+function saveEdit(idx, field, el) {
+  const val = field === 'catatan' ? el.value : (parseFloat(el.value) || 0);
+  appData.harian[idx][field] = val;
+  saveData();
+  renderHarian();
+}
+
+// ─── TREN HARIAN ─────────────────────────────────────────────────
+function renderTren() {
+  const limitHarian = Math.floor(appData.settings.budgetBulanan / 30);
+
+  // Table
+  let html = `<thead><tr>
+    <th>Tanggal</th><th>Hari</th><th>Total Keluar</th>
+    <th>Limit</th><th>Sisa</th><th>% Terpakai</th><th>Status</th>
+  </tr></thead><tbody>`;
+  appData.harian.forEach(r => {
+    const total = (r.pagi||0)+(r.siang||0)+(r.malam||0)+(r.minum||0)+(r.bensin||0)+(r.lain||0);
+    const sisa  = limitHarian - total;
+    const over  = total > limitHarian;
+    const pctT  = limitHarian > 0 ? total / limitHarian * 100 : 0;
+    const day   = r.tanggal.slice(8);
+    html += `<tr class="${over?'over-limit':''}">
+      <td>${day} ${NAMA_BULAN[appData.settings.bulan].slice(0,3)}</td>
+      <td>${getDayName(r.tanggal)}</td>
+      <td class="num">${rp(total)}</td>
+      <td class="num" style="color:var(--text2)">${rp(limitHarian)}</td>
+      <td class="num ${over?'status-over':'status-ok'}">${rp(sisa)}</td>
+      <td class="num">${pct(pctT)}</td>
+      <td class="${over?'status-over':'status-ok'}">${over?'🔴 OVER':'✅ OK'}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('trenTable').innerHTML = html;
+
+  // Chart
+  const labels = appData.harian.map(r => r.tanggal.slice(8));
+  const totals = appData.harian.map(r => (r.pagi||0)+(r.siang||0)+(r.malam||0)+(r.minum||0)+(r.bensin||0)+(r.lain||0));
+  const limits = appData.harian.map(() => limitHarian);
+
+  if (trenChartInst) trenChartInst.destroy();
+  const ctx = document.getElementById('trenChart').getContext('2d');
+  trenChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'Pengeluaran', data:totals, borderColor:'#f06060', backgroundColor:'rgba(240,96,96,.1)',
+          fill:true, tension:.3, pointRadius:4, pointHoverRadius:6, borderWidth:2 },
+        { label:'Limit Harian', data:limits, borderColor:'#5ecb8b', backgroundColor:'transparent',
+          fill:false, tension:0, pointRadius:0, borderWidth:2, borderDash:[6,3] }
+      ]
+    },
+    options: {
+      responsive:true, interaction:{ mode:'index', intersect:false },
+      plugins: {
+        legend: { position:'top', labels:{ color:'#8b93b0', font:{size:12} } },
+        tooltip: { callbacks:{ label: ctx => ' ' + rp(ctx.raw) } }
+      },
+      scales: {
+        x: { ticks:{ color:'#8b93b0', maxTicksLimit:15 }, grid:{ color:'rgba(42,51,80,.5)' } },
+        y: { ticks:{ color:'#8b93b0', callback: v => 'Rp '+v.toLocaleString('id-ID') }, grid:{ color:'rgba(42,51,80,.5)' } }
+      }
+    }
+  });
+}
+
+// ─── KALENDER ────────────────────────────────────────────────────
+function renderKalender() {
+  const selBulan = parseInt(document.getElementById('kalenderBulan').value);
+  const selTahun = parseInt(document.getElementById('kalenderTahun').value);
+  const limitHarian = Math.floor(appData.settings.budgetBulanan / 30);
+
+  const totalDays = new Date(selTahun, selBulan, 0).getDate();
+  const firstDay  = (new Date(selTahun, selBulan-1, 1).getDay() + 6) % 7; // Mon=0
+
+  // Build lookup from harian data (only current active month)
+  const lookup = {};
+  if (selBulan === appData.settings.bulan && selTahun === appData.settings.tahun) {
+    appData.harian.forEach(r => {
+      const day = parseInt(r.tanggal.split('-')[2]);
+      lookup[day] = (r.pagi||0)+(r.siang||0)+(r.malam||0)+(r.minum||0)+(r.bensin||0)+(r.lain||0);
+    });
+  }
+
+  const dayNames = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  let html = '<div class="kalender-grid">';
+  dayNames.forEach(d => html += `<div class="kal-header-cell">${d}</div>`);
+  for (let i = 0; i < firstDay; i++) html += `<div class="kal-cell empty"></div>`;
+
+  for (let d = 1; d <= totalDays; d++) {
+    const dow = (firstDay + d - 1) % 7;
+    const weekend = dow === 5 || dow === 6;
+    const total = lookup[d];
+    const hasData = total !== undefined && total > 0;
+    const noData  = total === undefined || (total === 0 && !hasData);
+    const over    = hasData && total > limitHarian;
+    const dateStr = `${selTahun}-${String(selBulan).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const today   = isToday(dateStr);
+
+    let cls = over ? 'over' : (weekend ? 'weekend' : 'weekday');
+    let status = noData ? '⬜' : (over ? '🔴' : '✅');
+    let amountTxt = total !== undefined ? rp(total) : '–';
+
+    html += `<div class="kal-cell ${cls} ${today?'today':''}">
+      <div class="kal-date">${d}</div>
+      <div class="kal-amount">${amountTxt}</div>
+      <div class="kal-status">${status}</div>
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('kalenderGrid').innerHTML = html;
+}
+
+// ─── CHARTS ──────────────────────────────────────────────────────
+function renderCharts() {
+  const kpi = calcKPI();
+
+  // Pie chart
+  const pieLabels = ['Pagi','Siang','Malam','Minum/Camilan','Bensin','Lain-lain'];
+  const pieData   = [kpi.totalPagi, kpi.totalSiang, kpi.totalMalam, kpi.totalMinum, kpi.totalBensin, kpi.totalLain];
+  const pieColors = ['#4f8ef7','#f5c842','#9b7ef8','#f06060','#f0b860','#6ec8a0'];
+
+  if (pieChartInst) pieChartInst.destroy();
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  pieChartInst = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: pieLabels,
+      datasets: [{ data: pieData, backgroundColor: pieColors, borderColor:'#1e2333', borderWidth:2 }]
+    },
+    options: {
+      responsive:true,
+      plugins: {
+        legend: { position:'right', labels:{ color:'#8b93b0', font:{size:11}, padding:10 } },
+        tooltip: { callbacks:{ label: ctx => ` ${ctx.label}: ${rp(ctx.raw)} (${pct(kpi.totalKeluar ? ctx.raw/kpi.totalKeluar*100 : 0)})` } }
+      },
+      cutout: '55%'
+    }
+  });
+
+  // Bar chart
+  const weekLabels = ['Mggu 1','Mggu 2','Mggu 3','Mggu 4','Mggu 5'];
+  if (barChartInst) barChartInst.destroy();
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  barChartInst = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: weekLabels,
+      datasets: [
+        { label:'Pengeluaran', data: kpi.weeks, backgroundColor:'rgba(79,142,247,.7)', borderColor:'#4f8ef7', borderWidth:1, borderRadius:6 },
+        { label:'Target',      data: Array(5).fill(kpi.targetMingguan), type:'line', borderColor:'#5ecb8b', borderDash:[5,3], pointRadius:0, fill:false, borderWidth:2 }
+      ]
+    },
+    options: {
+      responsive:true,
+      plugins: {
+        legend: { position:'top', labels:{ color:'#8b93b0', font:{size:12} } },
+        tooltip: { callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${rp(ctx.raw)}` } }
+      },
+      scales: {
+        x: { ticks:{ color:'#8b93b0' }, grid:{ color:'rgba(42,51,80,.5)' } },
+        y: { ticks:{ color:'#8b93b0', callback: v => 'Rp '+v.toLocaleString('id-ID') }, grid:{ color:'rgba(42,51,80,.5)' } }
+      }
+    }
+  });
+}
+
+// ─── PENGATURAN ──────────────────────────────────────────────────
+function renderPengaturan() {
+  const s = appData.settings;
+  document.getElementById('setBudget').value   = s.budgetBulanan;
+  document.getElementById('setTabungan').value = s.targetTabungan;
+  document.getElementById('setBulan').value    = s.bulan;
+  document.getElementById('setTahun').value    = s.tahun;
+  updatePengaturanPreview();
+}
+function updatePengaturanPreview() {
+  const budget = parseFloat(document.getElementById('setBudget').value) || 0;
+  document.getElementById('previewLimit').textContent  = rp(Math.floor(budget / 30));
+  document.getElementById('previewTarget').textContent = rp(Math.floor(budget / 5));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const bIn = document.getElementById('setBudget');
+  if (bIn) bIn.addEventListener('input', updatePengaturanPreview);
+});
+
+function saveSettings() {
+  appData.settings.budgetBulanan  = parseFloat(document.getElementById('setBudget').value)   || 3000000;
+  appData.settings.targetTabungan = parseFloat(document.getElementById('setTabungan').value) || 2000000;
+  appData.settings.bulan  = parseInt(document.getElementById('setBulan').value);
+  appData.settings.tahun  = parseInt(document.getElementById('setTahun').value);
+  saveData();
+  alert('✅ Pengaturan disimpan!');
+  renderDashboard();
+}
+
+function resetBulan() {
+  if (!confirm('⚠️ Reset akan menghapus SEMUA data harian! Sudah backup?\n\nLanjutkan?')) return;
+  appData.settings.bulan  = parseInt(document.getElementById('setBulan').value);
+  appData.settings.tahun  = parseInt(document.getElementById('setTahun').value);
+  appData.settings.budgetBulanan  = parseFloat(document.getElementById('setBudget').value)   || 3000000;
+  appData.settings.targetTabungan = parseFloat(document.getElementById('setTabungan').value) || 2000000;
+  appData.harian = buildDefaultHarian(appData.settings.bulan, appData.settings.tahun);
+  saveData();
+  alert('🎉 Reset berhasil! Siap untuk bulan baru.');
+  switchTab('dashboard');
+}
+
+// ─── INPUT CEPAT (MODAL) ─────────────────────────────────────────
+function openQuickInput() {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('qTanggal').value = today;
+  ['qPagi','qSiang','qMalam','qMinum','qBensin','qLain'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('qCatatan').value = '';
+  updateQuickPreview();
+  document.getElementById('quickModal').classList.add('open');
+}
+function closeQuickInput(e) {
+  if (!e || e.target === document.getElementById('quickModal')) {
+    document.getElementById('quickModal').classList.remove('open');
+  }
+}
+function updateQuickPreview() {
+  const val = id => parseFloat(document.getElementById(id).value) || 0;
+  const total = val('qPagi')+val('qSiang')+val('qMalam')+val('qMinum')+val('qBensin')+val('qLain');
+  const limit = Math.floor(appData.settings.budgetBulanan / 30);
+  const over  = total > limit;
+  document.getElementById('qTotalPreview').textContent  = rp(total);
+  document.getElementById('qLimitPreview').textContent  = rp(limit);
+  const st = document.getElementById('qStatusPreview');
+  st.textContent = over ? '🔴 Over limit!' : '✅ Dalam batas';
+  st.style.color = over ? 'var(--danger)' : 'var(--success)';
+}
+function submitQuickInput() {
+  const tanggal = document.getElementById('qTanggal').value;
+  if (!tanggal) { alert('Pilih tanggal dulu!'); return; }
+
+  const val = id => parseFloat(document.getElementById(id).value) || 0;
+  const row = {
+    tanggal,
+    pagi:   val('qPagi'),   siang:  val('qSiang'),
+    malam:  val('qMalam'),  minum:  val('qMinum'),
+    bensin: val('qBensin'), lain:   val('qLain'),
+    catatan: document.getElementById('qCatatan').value
+  };
+
+  // Find matching day in harian
+  const idx = appData.harian.findIndex(r => r.tanggal === tanggal);
+  if (idx !== -1) {
+    appData.harian[idx] = row;
+    saveData();
+    document.getElementById('quickModal').classList.remove('open');
+    alert('✅ Data berhasil diupdate di Harian!');
+    renderDashboard();
+  } else {
+    alert(`⚠️ Tanggal ${tanggal} tidak ada di data bulan aktif (${NAMA_BULAN[appData.settings.bulan]} ${appData.settings.tahun}). Periksa pengaturan bulan.`);
+  }
+}
+
+// ─── APP STARTUP ─────────────────────────────────────────────────
+loadData();
+renderDashboard();
+// Sync pengaturan inputs on first load
+document.addEventListener('DOMContentLoaded', () => { renderPengaturan(); });
+// Set kalender dropdowns to active month
+setTimeout(() => {
+  const kb = document.getElementById('kalenderBulan');
+  const kt = document.getElementById('kalenderTahun');
+  if (kb) kb.value = appData.settings.bulan;
+  if (kt) kt.value = appData.settings.tahun;
+}, 100);
+
+</script>
+</body>
+</html>
